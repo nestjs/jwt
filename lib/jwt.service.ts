@@ -229,14 +229,19 @@ export class JwtService {
     key: 'publicKey' | 'privateKey',
     secretRequestType: JwtSecretRequestType
   ): GetSecretKeyResult | Promise<GetSecretKeyResult> {
+    const callLevelSecret =
+      options?.secret ||
+      (key === 'privateKey'
+        ? (options as JwtSignOptions)?.privateKey
+        : (options as JwtVerifyOptions)?.publicKey);
+    if (!this.options.secretOrKeyProvider && callLevelSecret) {
+      // A key passed to the call takes precedence over the module options,
+      // including the deprecated "secretOrPrivateKey"
+      return callLevelSecret;
+    }
     const secret = this.options.secretOrKeyProvider
       ? this.options.secretOrKeyProvider(secretRequestType, token, options)
-      : options?.secret ||
-        (key === 'privateKey'
-          ? (options as JwtSignOptions)?.privateKey
-          : (options as JwtVerifyOptions)?.publicKey) ||
-        this.options.secret ||
-        this.options[key];
+      : this.options.secret || this.options[key];
 
     return secret instanceof Promise
       ? secret.then((sec) => this.overrideSecretFromOptions(sec))

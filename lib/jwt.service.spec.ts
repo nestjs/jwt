@@ -321,6 +321,45 @@ describe('JwtService', () => {
     });
   });
 
+  describe('should prefer call-level keys over deprecated secretOrPrivateKey', () => {
+    let jwtService: JwtService;
+    const testPayload: string = getRandomString();
+
+    beforeAll(async () => {
+      jwtService = await setup({ secretOrPrivateKey: 'deprecated_key' });
+    });
+
+    it('signing should use secret from options', () => {
+      expect(jwtService.sign(testPayload, { secret: 'custom_secret' })).toBe(
+        `signed_${testPayload}_by_custom_secret`
+      );
+    });
+
+    it('signing (async) should use privateKey from options', async () => {
+      await expect(
+        jwtService.signAsync(testPayload, { privateKey: 'custom_private' })
+      ).resolves.toBe(`signed_${testPayload}_by_custom_private`);
+    });
+
+    it('verifying should use publicKey from options', () => {
+      expect(
+        jwtService.verify(testPayload, { publicKey: 'custom_public' })
+      ).toBe(`verified_${testPayload}_by_custom_public`);
+    });
+
+    it('verifying (async) should use secret from options', async () => {
+      await expect(
+        jwtService.verifyAsync(testPayload, { secret: 'custom_secret' })
+      ).resolves.toBe(`verified_${testPayload}_by_custom_secret`);
+    });
+
+    it('should still use secretOrPrivateKey without call-level keys', () => {
+      expect(jwtService.sign(testPayload)).toBe(
+        `signed_${testPayload}_by_deprecated_key`
+      );
+    });
+  });
+
   describe('should allow buffers for secrets', () => {
     let jwtService: JwtService;
     let secretB64: Buffer;
