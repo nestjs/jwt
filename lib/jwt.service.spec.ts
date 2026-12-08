@@ -721,6 +721,67 @@ describe('JwtService', () => {
     });
   });
 
+  describe('verify with complete option', () => {
+    let jwtService: JwtService;
+    let validToken: string;
+
+    interface UserPayload {
+      id: number;
+      username: string;
+    }
+
+    beforeEach(() => {
+      verifySpy.mockRestore();
+    });
+
+    beforeAll(async () => {
+      jwtService = await setup({ secret: 'default_secret' });
+      validToken = jsonwebtoken.sign(
+        { id: 101, username: 'john_doe' },
+        'default_secret'
+      );
+    });
+
+    it('should return header, payload and signature when complete: true', async () => {
+      const verified = jwtService.verify(validToken, { complete: true });
+      expect(verified.header.alg).toBe('HS256');
+      expect(verified.signature).toEqual(expect.any(String));
+      expect(verified.payload).toMatchObject({ id: 101 });
+
+      const verifiedAsync = await jwtService.verifyAsync(validToken, {
+        complete: true
+      });
+      expect(verifiedAsync.header.alg).toBe('HS256');
+      expect(verifiedAsync.payload).toMatchObject({ id: 101 });
+    });
+
+    it('should type the result as a complete token when complete: true', () => {
+      expectTypeOf(
+        jwtService.verify(validToken, { complete: true })
+      ).toEqualTypeOf<
+        Omit<jwt.Jwt, 'payload'> & { payload: jwt.JwtPayload | string }
+      >();
+      expectTypeOf(
+        jwtService.verify<UserPayload>(validToken, { complete: true })
+      ).toEqualTypeOf<Omit<jwt.Jwt, 'payload'> & { payload: UserPayload }>();
+      expectTypeOf(
+        jwtService.verifyAsync<UserPayload>(validToken, { complete: true })
+      ).toEqualTypeOf<
+        Promise<Omit<jwt.Jwt, 'payload'> & { payload: UserPayload }>
+      >();
+    });
+
+    it('should keep the payload type without complete: true', () => {
+      expectTypeOf(
+        jwtService.verify<UserPayload>(validToken)
+      ).toEqualTypeOf<UserPayload>();
+      expectTypeOf(
+        jwtService.verifyAsync<UserPayload>(validToken)
+      ).toEqualTypeOf<Promise<UserPayload>>();
+      expectTypeOf(jwtService.verify(validToken)).toBeAny();
+    });
+  });
+
   describe('decode', () => {
     let jwtService: JwtService;
     let validToken: string;
