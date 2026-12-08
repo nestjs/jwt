@@ -747,6 +747,7 @@ describe('JwtService', () => {
       expect(verified.header.alg).toBe('HS256');
       expect(verified.signature).toEqual(expect.any(String));
       expect(verified.payload).toMatchObject({ id: 101 });
+      expect(verified.payload.username).toBe('john_doe');
 
       const verifiedAsync = await jwtService.verifyAsync(validToken, {
         complete: true
@@ -758,9 +759,19 @@ describe('JwtService', () => {
     it('should type the result as a complete token when complete: true', () => {
       expectTypeOf(
         jwtService.verify(validToken, { complete: true })
-      ).toEqualTypeOf<
-        Omit<jwt.Jwt, 'payload'> & { payload: jwt.JwtPayload | string }
-      >();
+      ).toEqualTypeOf<Omit<jwt.Jwt, 'payload'> & { payload: any }>();
+      expectTypeOf(
+        jwtService.verify(validToken, { complete: true }).header
+      ).toEqualTypeOf<jwt.JwtHeader>();
+      expectTypeOf(
+        jwtService.verify(validToken, { complete: true }).signature
+      ).toEqualTypeOf<string>();
+      expectTypeOf(
+        jwtService.verify(validToken, { complete: true }).payload
+      ).toBeAny();
+      expectTypeOf(
+        jwtService.verifyAsync(validToken, { complete: true })
+      ).toEqualTypeOf<Promise<Omit<jwt.Jwt, 'payload'> & { payload: any }>>();
       expectTypeOf(
         jwtService.verify<UserPayload>(validToken, { complete: true })
       ).toEqualTypeOf<Omit<jwt.Jwt, 'payload'> & { payload: UserPayload }>();

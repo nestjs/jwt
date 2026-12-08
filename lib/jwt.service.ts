@@ -121,7 +121,7 @@ export class JwtService {
     );
   }
 
-  verify<T = jwt.JwtPayload | string>(
+  verify<T = any>(
     token: string,
     options: JwtVerifyOptions & { complete: true }
   ): Omit<jwt.Jwt, 'payload'> & { payload: T };
@@ -154,7 +154,7 @@ export class JwtService {
     );
   }
 
-  verifyAsync<T = jwt.JwtPayload | string>(
+  verifyAsync<T = any>(
     token: string,
     options: JwtVerifyOptions & { complete: true }
   ): Promise<Omit<jwt.Jwt, 'payload'> & { payload: T }>;
