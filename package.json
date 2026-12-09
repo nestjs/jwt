@@ -48,7 +48,7 @@
     "@nestjs/core": "12.6.3",
     "@nestjs/testing": "12.6.3",
     "@types/node": "26.6.11",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.0.0",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
     "oxlint": "^1.0.0",
@@ -58,7 +58,7 @@
     "rxjs": "7.8.2",
     "typescript": "~7.0.0",
     "unplugin-oxc": "^0.6.0",
-    "vitest": "^4.0.0"
+    "vitest": "^5.0.0"
   },
   "dependencies": {
     "@types/jsonwebtoken": "9.0.10",
