@@ -121,7 +121,16 @@ export class JwtService {
     );
   }
 
-  verify<T extends object = any>(token: string, options?: JwtVerifyOptions): T {
+  verify<T = any>(
+    token: string,
+    options: JwtVerifyOptions & { complete: true }
+  ): Omit<jwt.Jwt, 'payload'> & { payload: T };
+  verify<T extends object = any>(
+    token: string,
+    options?: JwtVerifyOptions & { complete?: false }
+  ): T;
+  verify<T extends object = any>(token: string, options?: JwtVerifyOptions): T;
+  verify(token: string, options?: JwtVerifyOptions): any {
     const verifyOptions = this.mergeJwtOptions({ ...options }, 'verifyOptions');
     const secret = this.getSecretKey(
       token,
@@ -142,13 +151,22 @@ export class JwtService {
       token,
       secret,
       verifyOptions as jwt.VerifyOptions
-    ) as T;
+    );
   }
 
+  verifyAsync<T = any>(
+    token: string,
+    options: JwtVerifyOptions & { complete: true }
+  ): Promise<Omit<jwt.Jwt, 'payload'> & { payload: T }>;
+  verifyAsync<T extends object = any>(
+    token: string,
+    options?: JwtVerifyOptions & { complete?: false }
+  ): Promise<T>;
   verifyAsync<T extends object = any>(
     token: string,
     options?: JwtVerifyOptions
-  ): Promise<T> {
+  ): Promise<T>;
+  verifyAsync(token: string, options?: JwtVerifyOptions): Promise<any> {
     const verifyOptions = this.mergeJwtOptions({ ...options }, 'verifyOptions');
     const secret = this.getSecretKey(
       token,
@@ -165,7 +183,7 @@ export class JwtService {
             token,
             scrt,
             verifyOptions as jwt.VerifyOptions,
-            (err, decoded) => (err ? reject(err) : resolve(decoded as T))
+            (err, decoded) => (err ? reject(err) : resolve(decoded))
           );
         })
         .catch(reject)

@@ -160,11 +160,13 @@ NOTE: Will throw an exception for asynchronous version of `secretOrKeyProvider`;
 The asynchronous `.sign()` method.
 
 #### jwtService.verify\<T extends object = any>(token: string, options?: JwtVerifyOptions): T
+#### jwtService.verify\<T = any>(token: string, options: JwtVerifyOptions & { complete: true }): Omit<jwt.Jwt, 'payload'> & { payload: T }
 
 The verify method is an implementation of jsonwebtoken `.verify()`. Differing from jsonwebtoken it also allows an additional `secret`, `privateKey`, and `publicKey` properties on `options` to override options passed in from the module. It only overrides the `secret`, `publicKey` or `privateKey` though not a `secretOrKeyProvider`.
 NOTE: Will throw an exception for asynchronous version of `secretOrKeyProvider`;
 
 #### jwtService.verifyAsync\<T extends object = any>(token: string, options?: JwtVerifyOptions): Promise\<T\>
+#### jwtService.verifyAsync\<T = any>(token: string, options: JwtVerifyOptions & { complete: true }): Promise\<Omit<jwt.Jwt, 'payload'> & { payload: T }\>
 
 The asynchronous `.verify()` method.
 
