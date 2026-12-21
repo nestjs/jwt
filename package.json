@@ -23,6 +23,9 @@
       "default": "./dist/index.js"
     }
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "format": "prettier --write \"**/*.ts\"",
     "lint": "oxlint",
